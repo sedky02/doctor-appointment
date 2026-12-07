@@ -34,9 +34,10 @@ public class AppointmentService {
         }
         Appointment saved = appointments.save(new Appointment(
                 patientUsername, slot.doctorId(), slot.doctorName(), slot.id(), slot.startTime()));
+        String doctorUsername = doctorClient.getDoctorUsername(slot.doctorId());
         publisher.publishCreated(new AppointmentCreatedEvent(
                 saved.getId(), saved.getPatientUsername(), saved.getDoctorId(),
-                saved.getDoctorName(), saved.getStartTime()));
+                saved.getDoctorName(), doctorUsername, saved.getStartTime()));
         return AppointmentResponse.from(saved);
     }
 

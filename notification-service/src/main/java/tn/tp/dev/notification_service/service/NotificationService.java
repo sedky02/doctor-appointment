@@ -24,12 +24,22 @@ public class NotificationService {
     }
 
     public Notification onAppointmentCreated(AppointmentCreatedEvent event) {
-        String message = "Votre rendez-vous n°%d avec %s est confirmé pour le %s."
-                .formatted(event.appointmentId(), event.doctorName(), event.startTime().format(DATE_TIME));
-        Notification notification = repository.save(
-                new Notification(UUID.randomUUID().toString(), event.patientUsername(), message, LocalDateTime.now()));
-        liveNotifications.emitNext(notification, Sinks.EmitFailureHandler.busyLooping(Duration.ofMillis(100)));
-        return notification;
+        String formattedTime = event.startTime().format(DATE_TIME);
+        String patientMessage = "Appointment #%d with %s is confirmed for %s."
+                .formatted(event.appointmentId(), event.doctorName(), formattedTime);
+        Notification patientNotification = repository.save(
+                new Notification(UUID.randomUUID().toString(), event.patientUsername(), patientMessage, LocalDateTime.now()));
+        liveNotifications.emitNext(patientNotification, Sinks.EmitFailureHandler.busyLooping(Duration.ofMillis(100)));
+
+        if (event.doctorUsername() != null && !event.doctorUsername().isBlank()) {
+            String doctorMessage = "New appointment #%d booked by %s for %s."
+                    .formatted(event.appointmentId(), event.patientUsername(), formattedTime);
+            Notification doctorNotification = repository.save(
+                    new Notification(UUID.randomUUID().toString(), event.doctorUsername(), doctorMessage, LocalDateTime.now()));
+            liveNotifications.emitNext(doctorNotification, Sinks.EmitFailureHandler.busyLooping(Duration.ofMillis(100)));
+        }
+
+        return patientNotification;
     }
 
     public Flux<Notification> findAll() {

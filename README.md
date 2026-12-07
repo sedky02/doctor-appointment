@@ -79,7 +79,24 @@ La gateway supprime les en-têtes `X-User-*` envoyés par le client et les rempl
 
 ## Lancer
 
-Prérequis : Java 21, Maven, Docker.
+Prérequis : Java 21+ (ex. `C:\Program Files\Java\jdk-23`), Maven, Docker, Node.js / npm (pour l'interface web).
+
+### Démarrage rapide (Windows PowerShell — 1 commande)
+
+Les scripts `start-all.ps1` et `stop-all.ps1` lancent toute la pile (RabbitMQ, les 6 services dans des onglets Windows Terminal, et le frontend React sur `http://localhost:5173`) :
+
+```powershell
+# Première installation du frontend (une seule fois)
+cd frontend; npm install; cd ..
+
+# Lancer toute la pile (utiliser -Build pour recompiler les JARs)
+.\start-all.ps1 -Build
+
+# Tout arrêter
+.\stop-all.ps1
+```
+
+### Démarrage manuel
 
 **1. RabbitMQ**
 
@@ -102,9 +119,17 @@ cd api-gateway         && mvn spring-boot:run   # en dernier
 
 Utiliser `mvn` et non `./mvnw` (le wrapper télécharge Maven 3.10.0). Vérifier sur http://localhost:8761 que les 5 services (hors discovery-server) sont `UP`, ce qui peut prendre environ 30 secondes.
 
-Pour consommer moins de mémoire, construire les jars (`mvn -DskipTests package`) et lancer `java -Xmx256m -jar target/<service>-1.0.0.jar` : cela évite une JVM Maven par service.
+Pour consommer moins de mémoire (ou sous Windows si le chemin du projet contient des accents), construire les jars (`mvn -o -DskipTests package`) et lancer `java -Xmx256m -jar target/<service>-1.0.0.jar` : cela évite une JVM Maven par service.
 
-**3. Arrêt** : `Ctrl+C` dans chaque terminal, puis `docker compose down`.
+**3. Interface Web (`frontend/`)**
+
+```bash
+cd frontend
+npm install   # première fois uniquement
+npm run dev   # accessible sur http://localhost:5173
+```
+
+**4. Arrêt** : `Ctrl+C` dans chaque terminal, puis `docker compose down`.
 
 ### Dépannage
 

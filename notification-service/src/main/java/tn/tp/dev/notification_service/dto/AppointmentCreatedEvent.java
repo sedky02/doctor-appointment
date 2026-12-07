@@ -7,5 +7,11 @@ public record AppointmentCreatedEvent(
         String patientUsername,
         Long doctorId,
         String doctorName,
+        String doctorUsername,
         LocalDateTime startTime) {
+
+    public AppointmentCreatedEvent(
+            Long appointmentId, String patientUsername, Long doctorId, String doctorName, LocalDateTime startTime) {
+        this(appointmentId, patientUsername, doctorId, doctorName, null, startTime);
+    }
 }

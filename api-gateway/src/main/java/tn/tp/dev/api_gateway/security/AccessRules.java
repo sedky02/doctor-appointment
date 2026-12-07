@@ -32,6 +32,9 @@ public class AccessRules {
             new Rule(HttpMethod.GET, PARSER.parse("/notifications"), Set.of("ADMIN")));
 
     public boolean isPublic(HttpMethod method, PathContainer path) {
+        if (HttpMethod.OPTIONS.equals(method)) {
+            return true;
+        }
         return HttpMethod.POST.equals(method) && PUBLIC_POSTS.stream().anyMatch(p -> p.matches(path));
     }
 

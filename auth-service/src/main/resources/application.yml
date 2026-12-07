@@ -12,6 +12,10 @@ jwt:
   secret: ${JWT_SECRET:NOICUnMc7TdlFe2IgzaRzSnxaoVgfGX4X1UkO7b8XWk=}
   expiration-minutes: 60
 eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
   client:
     service-url:
       defaultZone: http://localhost:8761/eureka/

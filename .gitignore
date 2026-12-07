@@ -1,5 +1,7 @@
 # Build output
 target/
+frontend/dist/
+node_modules/
 
 # IDE and editor files
 .idea/

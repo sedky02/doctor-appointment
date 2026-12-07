@@ -40,4 +40,16 @@ public class DoctorClient {
             throw new DoctorServiceUnavailableException("doctor-service is not reachable", e);
         }
     }
+
+    public String getDoctorUsername(Long doctorId) {
+        try {
+            DoctorSummary doctor = restTemplate.getForObject(baseUrl + "/doctors/{id}", DoctorSummary.class, doctorId);
+            return doctor != null ? doctor.username() : null;
+        } catch (RestClientException e) {
+            return null;
+        }
+    }
+
+    private record DoctorSummary(String username) {
+    }
 }
