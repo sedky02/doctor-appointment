@@ -6,18 +6,28 @@ Stack : Java 21, Spring Boot 3.3.2, Spring Cloud 2023.0.3, Maven, RabbitMQ, base
 
 ## Architecture
 
-```
-Client -> api-gateway :8888  (validation JWT, règles de rôles, routes lb://)
-            |-- /auth/**          -> auth-service         :8081
-            |-- /doctors/**       -> doctor-service       :8082
-            |-- /appointments/**  -> appointment-service  :8083
-            |-- /notifications/** -> notification-service :8084  (WebFlux)
-discovery-server :8761 (Eureka)        RabbitMQ :5672 (UI :15672)
+```mermaid
+flowchart LR
+    client([Client / Postman]) -->|"HTTP + JWT"| gateway["api-gateway :8888<br/>validation JWT, rôles"]
 
-appointment-service --REST (@LoadBalanced)--> doctor-service      réservation du créneau
-appointment-service --AMQP--> appointment.exchange / appointment.created
-                      --> appointment.notification.queue --> notification-service
+    gateway -->|"/auth/**"| auth["auth-service :8081"]
+    gateway -->|"/doctors/**"| doctor["doctor-service :8082"]
+    gateway -->|"/appointments/**"| appointment["appointment-service :8083"]
+    gateway -->|"/notifications/**"| notification["notification-service :8084<br/>WebFlux"]
+
+    appointment -->|"REST, réservation du créneau"| doctor
+    appointment -->|"appointment.created"| rabbit{{"RabbitMQ :5672<br/>appointment.exchange"}}
+    rabbit -->|"appointment.notification.queue"| notification
+
+    eureka[("discovery-server :8761<br/>Eureka")]
+    gateway -.->|"enregistrement et résolution"| eureka
+    auth -.-> eureka
+    doctor -.-> eureka
+    appointment -.-> eureka
+    notification -.-> eureka
 ```
+
+Traits pleins : appels HTTP et messages. Traits pointillés : enregistrement dans Eureka.
 
 | Exigence du sujet | Réalisation |
 |---|---|
