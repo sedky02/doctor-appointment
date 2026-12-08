@@ -168,15 +168,10 @@ curl -N -H "Authorization: Bearer <token du patient>" http://localhost:8888/noti
 | `appointment-service` | client `doctor-service` testé contre les stubs du contrat |
 | `notification-service` | `/notifications/me` filtré par utilisateur, flux SSE en temps réel |
 
-### Test de contrat
 
-L'ordre compte : le producteur publie les stubs, puis le consommateur les utilise.
+---
 
-```bash
-(cd doctor-service && mvn clean install)   # génère et exécute les tests, publie les stubs dans ~/.m2
-(cd appointment-service && mvn test)       # le client est testé contre les stubs (StubRunner)
-```
 
-Les contrats sont dans `doctor-service/src/test/resources/contracts/`. Le plugin `spring-cloud-contract-maven-plugin` est épinglé en 4.1.2 dans `doctor-service/pom.xml` : les versions 4.1.3 et 4.1.4 exigent Java 22.
 
-Les autres modules se testent avec `mvn test` (sans que la pile soit démarrée).
+
+Made with 💜 by sedky02 & krifa-med-aziz & Ons-mlh
